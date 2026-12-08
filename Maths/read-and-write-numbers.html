@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Practice · 1 to 10</title>
+<style>
+  :root { --ink:#2b2d42; --blue:#4361ee; --green:#2a9d8f; --red:#e63946; --paper:#fffdf7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Comic Sans MS", "Segoe UI", system-ui, sans-serif; color:var(--ink);
+         background: linear-gradient(160deg,#e0f2fe,#fef9c3); min-height:100vh; }
+  header { text-align:center; padding:20px 12px 8px; }
+  h1 { margin:0; font-size:1.8rem; }
+  .tabs { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:14px 0; }
+  .tab { border:3px solid var(--blue); background:#fff; color:var(--blue); font:inherit; font-size:1.1rem;
+         padding:8px 18px; border-radius:999px; cursor:pointer; }
+  .tab.active { background:var(--blue); color:#fff; }
+  .tab .stars { margin-left:6px; }
+  main { max-width:760px; margin:0 auto; padding:0 12px 40px; }
+  .sheet { background:var(--paper); border-radius:18px; padding:22px 26px; box-shadow:0 6px 20px rgba(0,0,0,.08); }
+  .sheet h2 { margin:0 0 4px; font-size:1.3rem; }
+  .sub { margin:0 0 14px; color:#666; }
+  .numberline { display:flex; flex-wrap:wrap; gap:4px; justify-content:center; margin:0 0 18px; }
+  .numberline span { width:30px; height:30px; display:grid; place-items:center; border-radius:8px;
+                     background:#eef2ff; font-size:.95rem; }
+  .numberline span.even { background:#fde68a; }
+  .legend { text-align:center; font-size:.85rem; color:#666; margin-top:-10px; margin-bottom:14px; }
+  .legend b { padding:0 6px; border-radius:4px; }
+  ol { padding-left:0; list-style:none; margin:0; counter-reset:q; }
+  li { display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:2px dashed #e5e7eb; counter-increment:q; }
+  li::before { content:counter(q) "."; font-weight:bold; width:22px; flex:none; }
+  .text { flex:1; font-size:1.15rem; line-height:1.4; }
+  .text u { text-decoration-color:var(--blue); text-decoration-thickness:2px; }
+  .circle { display:inline-block; border:2px solid var(--red); border-radius:50%; padding:0 6px; }
+  .speak { border:none; background:none; font-size:1.2rem; cursor:pointer; flex:none; }
+  input { width:64px; height:56px; font:inherit; font-size:1.8rem; text-align:center; border:3px solid #333;
+          border-radius:6px; background:#fff; flex:none; }
+  input.ok { border-color:var(--green); background:#e6f6f4; }
+  input.bad { border-color:var(--red); background:#fde8ea; animation:shake .3s; }
+  .mark { width:28px; font-size:1.4rem; flex:none; text-align:center; }
+  @keyframes shake { 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+  .actions { display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap; }
+  .btn { font:inherit; font-size:1.1rem; padding:10px 22px; border-radius:12px; border:none; cursor:pointer; color:#fff; }
+  .check { background:var(--green); } .reset { background:#94a3b8; }
+  .result { text-align:center; font-size:1.3rem; margin-top:16px; min-height:1.5em; }
+  .hint { font-size:.9rem; color:#b45309; margin-top:4px; }
+  .parts .tab { border-color:#f97316; color:#f97316; }
+  .parts .tab.active { background:#f97316; color:#fff; }
+  .sets { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-bottom:18px; }
+  .set { flex:1 1 190px; max-width:230px; text-align:center; }
+  .box { border:3px solid #333; border-radius:6px; background:#fff; padding:10px; min-height:130px;
+         display:flex; flex-wrap:wrap; gap:4px; justify-content:center; align-content:center; }
+  .obj { font-size:2rem; line-height:1; cursor:pointer; user-select:none; position:relative; border:none; background:none; padding:2px; }
+  .obj.counted { opacity:.35; }
+  .obj.counted::after { content:"✓"; position:absolute; right:-2px; bottom:-4px; font-size:1rem; color:var(--green); font-weight:bold; }
+  .setname { margin-top:6px; font-size:1.15rem; font-weight:bold; }
+  .bank { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; border:3px solid #333; border-radius:6px;
+          padding:12px; margin-bottom:18px; background:#fff; }
+  .chip { font:inherit; font-size:1.15rem; padding:6px 16px; border-radius:999px; border:2px solid var(--blue);
+          background:#eef2ff; color:var(--ink); cursor:pointer; }
+  .sentences p { font-size:1.2rem; line-height:2.4; margin:0; padding:8px 0; border-bottom:2px dashed #e5e7eb; }
+  .blank { font:inherit; font-size:1.15rem; min-width:110px; min-height:1.8em; vertical-align:middle; padding:2px 10px; border:none;
+           border-bottom:3px solid #333; background:#fff8e1; border-radius:6px 6px 0 0; cursor:pointer; color:#7c3aed; }
+  .blank.sel { outline:3px solid #f97316; }
+  .blank.ok { background:#e6f6f4; border-bottom-color:var(--green); }
+  .blank.bad { background:#fde8ea; border-bottom-color:var(--red); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔢 Math Practice · 1 to 10</h1>
+  <div class="tabs parts" id="parts">
+    <button class="tab active" data-part="part5">📝 Read and write the numbers</button>
+    <button class="tab" data-part="part4">🍎 Compare the sets</button>
+  </div>
+</header>
+<main>
+ <section id="part5">
+  <div class="tabs" id="tabs"></div>
+  <div class="sheet">
+    <h2 id="title"></h2>
+    <p class="sub">Read each question and write the number in the box. Tap 🔊 to hear it.</p>
+    <div class="numberline" id="line"></div>
+    <div class="legend"><b style="background:#eef2ff">odd</b> <b style="background:#fde68a">even</b></div>
+    <ol id="questions"></ol>
+    <div class="actions">
+      <button class="btn check" id="checkBtn">✅ Check my answers</button>
+      <button class="btn reset" id="resetBtn">↺ Try again</button>
+    </div>
+    <div class="result" id="result"></div>
+  </div>
+ </section>
+
+ <section id="part4" hidden>
+  <div class="tabs" id="tabs4"></div>
+  <div class="sheet">
+    <h2 id="title4"></h2>
+    <p class="sub">Count each set (tap a picture to mark it as counted). Then tap a blank and tap a word to fill it in.</p>
+    <div class="sets" id="sets"></div>
+    <div class="bank" id="bank"></div>
+    <div class="sentences" id="sentences"></div>
+    <div class="actions">
+      <button class="btn check" id="checkBtn4">✅ Check my answers</button>
+      <button class="btn reset" id="resetBtn4">↺ Try again</button>
+    </div>
+    <div class="result" id="result4"></div>
+  </div>
+ </section>
+</main>
+
+<script>
+// Question types mirror the worksheet:
+// between(a,b), nextOdd(n), nextEven(n), more(k,n), fewer(k,n)
+const between = (a, b) => ({ html: `Write a number that is <u>more than ${a}</u> and <u>fewer than ${b}</u>.`,
+  say: `Write a number that is more than ${a} and fewer than ${b}.`,
+  ok: v => v > a && v < b, hint: `Any number bigger than ${a} and smaller than ${b}.` });
+const nextOdd = n => ({ html: `What is the next <u>odd</u> number after ${n}?`,
+  say: `What is the next odd number after ${n}?`,
+  ok: v => v === (n % 2 ? n + 2 : n + 1), hint: `Odd numbers: 1, 3, 5, 7, 9… Count up from ${n}.` });
+const nextEven = n => ({ html: `What is the next <u>even</u> number after ${n}?`,
+  say: `What is the next even number after ${n}?`,
+  ok: v => v === (n % 2 ? n + 1 : n + 2), hint: `Even numbers: 2, 4, 6, 8, 10… Count up from ${n}.` });
+const more = (k, n) => ({ html: `Which number is <span class="circle">${k}</span> <u>more than ${n}</u>?`,
+  say: `Which number is ${k} more than ${n}?`,
+  ok: v => v === n + k, hint: `Start at ${n} and count up ${k}.` });
+const fewer = (k, n) => ({ html: `Which number is <span class="circle">${k}</span> <u>fewer than ${n}</u>?`,
+  say: `Which number is ${k} fewer than ${n}?`,
+  ok: v => v === n - k, hint: `Start at ${n} and count back ${k}.` });
+
+const lessons = [
+  { name: "Lesson 1", title: "Lesson 1 · Numbers 1 to 10", max: 10,
+    qs: [between(2, 5), nextOdd(5), nextEven(6), between(6, 8), more(3, 5), fewer(2, 9)] },
+  { name: "Lesson 2", title: "Lesson 2 · Numbers 1 to 10", max: 10,
+    qs: [between(1, 4), nextOdd(3), nextEven(2), between(4, 6), more(2, 6), fewer(3, 10)] },
+  { name: "Lesson 3", title: "Lesson 3 · Numbers 1 to 10", max: 10,
+    qs: [between(5, 9), nextOdd(8), nextEven(7), between(3, 5), more(5, 4), fewer(4, 6)] },
+];
+
+const best = lessons.map(() => 0);
+let current = 0;
+const $ = id => document.getElementById(id);
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.85; u.lang = "en-US";
+  speechSynthesis.speak(u);
+}
+
+function renderTabs() {
+  $("tabs").innerHTML = "";
+  lessons.forEach((l, i) => {
+    const b = document.createElement("button");
+    b.className = "tab" + (i === current ? " active" : "");
+    b.innerHTML = l.name + (best[i] ? `<span class="stars">${"⭐".repeat(best[i])}</span>` : "");
+    b.onclick = () => { current = i; render(); };
+    $("tabs").appendChild(b);
+  });
+}
+
+function render() {
+  const l = lessons[current];
+  renderTabs();
+  $("title").textContent = l.title;
+  $("result").textContent = "";
+  $("line").innerHTML = Array.from({ length: l.max }, (_, i) => i + 1).map(n =>
+    `<span class="${n % 2 === 0 ? "even" : ""}">${n}</span>`).join("");
+  $("questions").innerHTML = "";
+  l.order = [...l.qs].sort(() => Math.random() - 0.5);
+  l.order.forEach((q, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<div class="text">${q.html}<div class="hint" hidden></div></div>
+      <button class="speak" title="Read aloud">🔊</button>
+      <input inputmode="numeric" maxlength="2" aria-label="Answer ${i + 1}">
+      <span class="mark"></span>`;
+    li.querySelector(".speak").onclick = () => speak(q.say);
+    const input = li.querySelector("input");
+    input.addEventListener("input", () => {
+      input.value = input.value.replace(/\D/g, "");
+      input.classList.remove("ok", "bad");
+      li.querySelector(".mark").textContent = "";
+    });
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        const next = li.nextElementSibling?.querySelector("input");
+        next ? next.focus() : check();
+      }
+    });
+    $("questions").appendChild(li);
+  });
+}
+
+function check() {
+  const l = lessons[current];
+  let correct = 0;
+  [...$("questions").children].forEach((li, i) => {
+    const input = li.querySelector("input"), mark = li.querySelector(".mark"), hint = li.querySelector(".hint");
+    const v = input.value === "" ? NaN : Number(input.value);
+    const ok = l.order[i].ok(v);
+    input.classList.toggle("ok", ok);
+    input.classList.toggle("bad", !ok);
+    mark.textContent = ok ? "✔️" : "✖️";
+    hint.hidden = ok;
+    hint.textContent = ok ? "" : "💡 " + l.order[i].hint;
+    if (ok) correct++;
+  });
+  const total = l.qs.length;
+  const stars = correct === total ? 3 : correct >= total - 2 ? 2 : correct > 0 ? 1 : 0;
+  best[current] = Math.max(best[current], stars);
+  renderTabs();
+  $("result").textContent = correct === total
+    ? `🎉 Amazing! ${correct} / ${total} correct! ⭐⭐⭐`
+    : `You got ${correct} / ${total}. Read the 💡 hints and try again!`;
+  speak(correct === total ? "Amazing! All correct!" : `You got ${correct} out of ${total}. Try again!`);
+}
+
+$("checkBtn").onclick = check;
+$("resetBtn").onclick = render;
+render();
+
+// ---------- Part: Compare the sets ----------
+const WORDS = ["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
+// sets: three groups of objects. same: the two sets with equal counts.
+// cmp: [B, A] -> "There are __ B than A, so there are __ A than B."
+const compareLessons = [
+  { name: "Lesson 1", sets: [{ e: "🚗", n: "cars", c: 5 }, { e: "🍎", n: "apples", c: 8 }, { e: "⚽", n: "balls", c: 8 }],
+    same: [1, 2], cmp: [1, 0] },
+  { name: "Lesson 2", sets: [{ e: "🍌", n: "bananas", c: 9 }, { e: "🐶", n: "dogs", c: 4 }, { e: "🐱", n: "cats", c: 4 }],
+    same: [1, 2], cmp: [1, 0] },
+  { name: "Lesson 3", sets: [{ e: "🦆", n: "ducks", c: 6 }, { e: "🍓", n: "strawberries", c: 10 }, { e: "🚌", n: "buses", c: 6 }],
+    same: [0, 2], cmp: [2, 1] },
+];
+const best4 = compareLessons.map(() => 0);
+let current4 = 0, selected = null;
+
+// Each sentence is a list of parts; odd positions are blanks (their value is the answer).
+function sentencesFor(l) {
+  const [a, b, c] = l.sets, [s1, s2] = l.same.map(i => l.sets[i]), [B, A] = l.cmp.map(i => l.sets[i]);
+  const moreB = B.c > A.c;
+  return [
+    ["There are ", WORDS[a.c], ` ${a.n}, `, WORDS[b.c], ` ${b.n} and `, WORDS[c.c], ` ${c.n}.`],
+    [`The number of ${s1.n} and ${s2.n} is `, "the same", "."],
+    ["There are ", moreB ? "more" : "fewer", ` ${B.n} than ${A.n}, so there are `, moreB ? "fewer" : "more", ` ${A.n} than ${B.n}.`],
+  ];
+}
+
+function renderTabs4() {
+  $("tabs4").innerHTML = "";
+  compareLessons.forEach((l, i) => {
+    const b = document.createElement("button");
+    b.className = "tab" + (i === current4 ? " active" : "");
+    b.innerHTML = l.name + (best4[i] ? `<span class="stars">${"⭐".repeat(best4[i])}</span>` : "");
+    b.onclick = () => { current4 = i; render4(); };
+    $("tabs4").appendChild(b);
+  });
+}
+
+function selectBlank(btn) {
+  document.querySelectorAll(".blank.sel").forEach(x => x.classList.remove("sel"));
+  selected = btn;
+  if (btn) btn.classList.add("sel");
+}
+
+function render4() {
+  const l = compareLessons[current4];
+  renderTabs4();
+  $("title4").textContent = `${l.name} · Compare the sets`;
+  $("result4").textContent = "";
+
+  $("sets").innerHTML = l.sets.map(s => `<div class="set"><div class="box">${
+    `<button class="obj" aria-label="${s.n}">${s.e}</button>`.repeat(s.c)}</div><div class="setname">${s.n}</div></div>`).join("");
+  $("sets").querySelectorAll(".obj").forEach(o => o.onclick = () => o.classList.toggle("counted"));
+
+  // Word bank: the needed words plus one extra number word, shuffled.
+  const counts = l.sets.map(s => s.c);
+  const extra = [1, -1, 2, -2].map(d => counts[0] + d).find(n => n >= 1 && n <= 10 && !counts.includes(n));
+  const words = [...new Set([...counts.map(n => WORDS[n]), WORDS[extra], "more", "fewer", "the same"])]
+    .sort(() => Math.random() - 0.5);
+  $("bank").innerHTML = words.map(w => `<button class="chip">${w}</button>`).join("");
+  $("bank").querySelectorAll(".chip").forEach(ch => ch.onclick = () => {
+    if (!selected) selected = [...document.querySelectorAll(".blank")].find(b => !b.textContent);
+    if (!selected) return;
+    selected.textContent = ch.textContent;
+    selected.classList.remove("ok", "bad");
+    speak(ch.textContent);
+    selectBlank([...document.querySelectorAll(".blank")].find(b => !b.textContent) || null);
+  });
+
+  $("sentences").innerHTML = "";
+  sentencesFor(l).forEach(parts => {
+    const p = document.createElement("p");
+    p.innerHTML = parts.map((t, i) => i % 2 ? `<button class="blank" data-answer="${t}"></button>` : t).join("")
+      + ` <button class="speak" title="Read aloud">🔊</button>`;
+    p.querySelector(".speak").onclick = () => speak(parts.map((t, i) => i % 2 ? " blank " : t).join(""));
+    $("sentences").appendChild(p);
+  });
+  document.querySelectorAll(".blank").forEach(b => b.onclick = () => selectBlank(b));
+  selectBlank(document.querySelector(".blank"));
+}
+
+function check4() {
+  const blanks = [...document.querySelectorAll(".blank")];
+  let correct = 0;
+  blanks.forEach(b => {
+    const ok = b.textContent === b.dataset.answer;
+    b.classList.toggle("ok", ok);
+    b.classList.toggle("bad", !ok);
+    if (ok) correct++;
+  });
+  selectBlank(null);
+  const total = blanks.length;
+  const stars = correct === total ? 3 : correct >= total - 2 ? 2 : correct > 0 ? 1 : 0;
+  best4[current4] = Math.max(best4[current4], stars);
+  renderTabs4();
+  $("result4").textContent = correct === total
+    ? `🎉 Amazing! ${correct} / ${total} correct! ⭐⭐⭐`
+    : `You got ${correct} / ${total}. Count again and fix the red blanks!`;
+  speak(correct === total ? "Amazing! All correct!" : `You got ${correct} out of ${total}. Try again!`);
+}
+
+$("checkBtn4").onclick = check4;
+$("resetBtn4").onclick = render4;
+render4();
+
+document.querySelectorAll("#parts .tab").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#parts .tab").forEach(x => x.classList.toggle("active", x === b));
+  $("part5").hidden = b.dataset.part !== "part5";
+  $("part4").hidden = b.dataset.part !== "part4";
+});
+</script>
+</body>
+</html>
